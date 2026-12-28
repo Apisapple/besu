@@ -25,11 +25,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /** The Simple world. */
 public class SimpleWorld implements WorldUpdater {
 
   /** The Parent. */
-  private final SimpleWorld parent;
+  private final @Nullable SimpleWorld parent;
 
   /** The Accounts. */
   private Map<Address, Optional<SimpleAccount>> accounts = new HashMap<>();
@@ -44,7 +46,7 @@ public class SimpleWorld implements WorldUpdater {
    *
    * @param parent the parent
    */
-  public SimpleWorld(final SimpleWorld parent) {
+  public SimpleWorld(final @Nullable SimpleWorld parent) {
     this.parent = parent;
   }
 
@@ -54,7 +56,7 @@ public class SimpleWorld implements WorldUpdater {
   }
 
   @Override
-  public Account get(final Address address) {
+  public @Nullable Account get(final Address address) {
     Optional<SimpleAccount> account = Optional.empty();
     if (accounts.containsKey(address)) {
       account = accounts.get(address);
@@ -77,7 +79,7 @@ public class SimpleWorld implements WorldUpdater {
   }
 
   @Override
-  public MutableAccount getAccount(final Address address) {
+  public @Nullable MutableAccount getAccount(final Address address) {
     Optional<SimpleAccount> account = accounts.get(address);
     if (account != null) {
       return account.orElse(null);

@@ -17,6 +17,8 @@ package org.hyperledger.besu.evm.operation;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
+import java.util.Objects;
+
 /** The Prev randao operation. */
 public class PrevRanDaoOperation extends AbstractFixedCostOperation {
 
@@ -31,7 +33,10 @@ public class PrevRanDaoOperation extends AbstractFixedCostOperation {
 
   @Override
   public OperationResult executeFixedCostOperation(final MessageFrame frame) {
-    frame.pushStackItem(frame.getBlockValues().getMixHashOrPrevRandao());
+    if (frame.stackSize() >= frame.getMaxStackSize()) {
+      return overflowResponse;
+    }
+    frame.pushStackItem(Objects.requireNonNull(frame.getBlockValues().getMixHashOrPrevRandao()));
     return successResponse;
   }
 }

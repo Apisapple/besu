@@ -22,6 +22,8 @@ import org.hyperledger.besu.evm.frame.SoftFailureReason;
 import java.util.Optional;
 import java.util.OptionalLong;
 
+import org.jspecify.annotations.Nullable;
+
 /** The interface Operation. */
 public interface Operation {
 
@@ -31,13 +33,13 @@ public interface Operation {
     final long gasCost;
 
     /** The Halt reason. */
-    final ExceptionalHaltReason haltReason;
+    final @Nullable ExceptionalHaltReason haltReason;
 
     /** The increment. */
     final int pcIncrement;
 
     /** Soft Failure Reason. Mainly used to provide visibility to tracers. */
-    final SoftFailureReason softFailureReason;
+    final @Nullable SoftFailureReason softFailureReason;
 
     /** Gas allocated for child call, if applicable. Used in conjunction to soft failure reason. */
     private final OptionalLong gasAvailableForChildCall;
@@ -48,7 +50,7 @@ public interface Operation {
      * @param gasCost the gas cost
      * @param haltReason the halt reason
      */
-    public OperationResult(final long gasCost, final ExceptionalHaltReason haltReason) {
+    public OperationResult(final long gasCost, final @Nullable ExceptionalHaltReason haltReason) {
       this(gasCost, haltReason, 1);
     }
 
@@ -60,7 +62,9 @@ public interface Operation {
      * @param pcIncrement the increment
      */
     public OperationResult(
-        final long gasCost, final ExceptionalHaltReason haltReason, final int pcIncrement) {
+        final long gasCost,
+        final @Nullable ExceptionalHaltReason haltReason,
+        final int pcIncrement) {
       this.gasCost = gasCost;
       this.haltReason = haltReason;
       this.pcIncrement = pcIncrement;
@@ -118,7 +122,7 @@ public interface Operation {
      *
      * @return the halt reason
      */
-    public ExceptionalHaltReason getHaltReason() {
+    public @Nullable ExceptionalHaltReason getHaltReason() {
       return haltReason;
     }
 

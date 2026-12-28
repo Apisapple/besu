@@ -28,6 +28,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The Journaled updater.
  *
@@ -76,7 +78,7 @@ public class JournaledUpdater<W extends WorldView> implements WorldUpdater {
    * @param address the account at the address, for mutaton.
    * @return the mutable account
    */
-  protected MutableAccount getForMutation(final Address address) {
+  protected @Nullable MutableAccount getForMutation(final Address address) {
     final JournaledAccount wrappedTracker = accounts.get(address);
     if (wrappedTracker != null) {
       return wrappedTracker;
@@ -164,7 +166,7 @@ public class JournaledUpdater<W extends WorldView> implements WorldUpdater {
   }
 
   @Override
-  public MutableAccount getAccount(final Address address) {
+  public @Nullable MutableAccount getAccount(final Address address) {
     // We may have updated it already, so check that first.
     final JournaledAccount existing = accounts.get(address);
     if (existing != null) {
@@ -195,7 +197,7 @@ public class JournaledUpdater<W extends WorldView> implements WorldUpdater {
   }
 
   @Override
-  public Account get(final Address address) {
+  public @Nullable Account get(final Address address) {
     final MutableAccount existing = accounts.get(address);
     if (existing != null) {
       return existing;

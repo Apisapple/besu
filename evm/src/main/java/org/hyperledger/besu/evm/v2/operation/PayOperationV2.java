@@ -28,6 +28,8 @@ import org.hyperledger.besu.evm.frame.ExceptionalHaltReason;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
+import org.jspecify.annotations.Nullable;
+
 /** The PAY operation (EIP-5920). */
 public class PayOperationV2 extends AbstractOperationV2 {
 
@@ -97,7 +99,7 @@ public class PayOperationV2 extends AbstractOperationV2 {
   private long cost(
       final Address to,
       final boolean hasValue,
-      final Account recipient,
+      final @Nullable Account recipient,
       final boolean accountIsWarm) {
     long cost = 0;
     if (hasValue) {

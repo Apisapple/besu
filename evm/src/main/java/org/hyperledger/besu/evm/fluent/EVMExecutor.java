@@ -40,6 +40,7 @@ import java.util.Set;
 
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.bytes.Bytes32;
+import org.jspecify.annotations.Nullable;
 
 /** The Evm executor. */
 public class EVMExecutor {
@@ -62,8 +63,8 @@ public class EVMExecutor {
   private OperationTracer tracer = OperationTracer.NO_TRACING;
   private Set<Address> accessListWarmAddresses = new HashSet<>(Address.SIZE);
   private Set<AddressStorageSlotKey> accessListWarmStorage = new HashSet<>();
-  private MessageCallProcessor messageCallProcessor = null;
-  private ContractCreationProcessor contractCreationProcessor = null;
+  private @Nullable MessageCallProcessor messageCallProcessor = null;
+  private @Nullable ContractCreationProcessor contractCreationProcessor = null;
   private MessageFrame.Type messageFrameType = MessageFrame.Type.MESSAGE_CALL;
   private final EvmSpec evmSpec;
 

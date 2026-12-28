@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The Stacked updater.
  *
@@ -43,7 +45,7 @@ public class StackedUpdater<W extends WorldView, A extends Account>
   }
 
   @Override
-  protected UpdateTrackingAccount<A> getForMutation(final Address address) {
+  protected @Nullable UpdateTrackingAccount<A> getForMutation(final Address address) {
     final AbstractWorldUpdater<W, A> wrapped = wrappedWorldView();
     final UpdateTrackingAccount<A> wrappedTracker = wrapped.updatedAccounts.get(address);
     if (wrappedTracker != null) {

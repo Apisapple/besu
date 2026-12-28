@@ -126,7 +126,7 @@ public class ECRECPrecompiledContract extends AbstractPrecompiledContract {
             enableResultCaching ? cachedInput.copy() : input,
             PrecompileContractResult.success(resultBytes));
 
-    if (enableResultCaching) {
+    if (cacheKey != null) {
       ecrecCache.put(cacheKey, res);
     }
     return res.cachedResult();

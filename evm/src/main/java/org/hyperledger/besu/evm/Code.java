@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 
 import com.google.common.base.MoreObjects;
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /** Represents EVM code associated with an account. */
 public class Code {
@@ -76,7 +77,7 @@ public class Code {
   private final Bytes bytes;
 
   /** The hash of the code, needed for accessing metadata about the bytecode */
-  private Hash codeHash;
+  private @Nullable Hash codeHash;
 
   private final int size;
 
@@ -87,7 +88,7 @@ public class Code {
    * use by other threads, through the code caches and parallel transaction execution. Without it, a
    * thread could see the array before its contents and reject a valid jump destination.
    */
-  private volatile long[] jumpDestBitMask = null;
+  private volatile long @Nullable [] jumpDestBitMask = null;
 
   /**
    * Public constructor.
@@ -104,7 +105,7 @@ public class Code {
    * @param byteCode The byte representation of the code.
    * @param codeHash the hash of the bytecode
    */
-  public Code(final Bytes byteCode, final Hash codeHash) {
+  public Code(final Bytes byteCode, final @Nullable Hash codeHash) {
     this.bytes = Bytes.wrap(byteCode.toArrayUnsafe());
     this.codeHash = codeHash;
     this.size = this.bytes.size();
@@ -230,7 +231,7 @@ public class Code {
    *
    * @return an array of long values representing the jump destinations, or null if not set
    */
-  public long[] getJumpDestBitMask() {
+  public long @Nullable [] getJumpDestBitMask() {
     return jumpDestBitMask;
   }
 

@@ -25,6 +25,8 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 import org.hyperledger.besu.evm.internal.Words;
 import org.hyperledger.besu.evm.log.TransferLogEmitter;
 
+import java.util.Objects;
+
 /** The Self destruct operation. */
 public class SelfDestructOperation extends AbstractOperation {
 
@@ -91,7 +93,8 @@ public class SelfDestructOperation extends AbstractOperation {
 
     final Account beneficiaryNullable = getAccount(beneficiaryAddress, frame);
     final Address originatorAddress = frame.getRecipientAddress();
-    final MutableAccount originatorAccount = getMutableAccount(originatorAddress, frame);
+    final MutableAccount originatorAccount =
+        Objects.requireNonNull(getMutableAccount(originatorAddress, frame));
     final Wei originatorBalance = originatorAccount.getBalance();
     frame.getWorldUpdater().observeBalance(originatorAddress);
 

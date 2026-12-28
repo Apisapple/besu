@@ -22,6 +22,8 @@ import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * An operand stack for the Ethereum Virtual machine (EVM). The stack grows 32 entries at a time if
  * it expands past the top of the allocated stack, up to maxSize.
@@ -110,7 +112,7 @@ public class FlexStack<T> {
    *
    * @return the T entry
    */
-  public T peek() {
+  public @Nullable T peek() {
     if (top < 0) {
       return null;
     } else {

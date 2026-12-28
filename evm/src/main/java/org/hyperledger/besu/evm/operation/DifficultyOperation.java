@@ -17,6 +17,8 @@ package org.hyperledger.besu.evm.operation;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
+import java.util.Objects;
+
 /** The Difficulty operation. */
 public class DifficultyOperation extends AbstractFixedCostOperation {
 
@@ -31,7 +33,10 @@ public class DifficultyOperation extends AbstractFixedCostOperation {
 
   @Override
   public Operation.OperationResult executeFixedCostOperation(final MessageFrame frame) {
-    frame.pushStackItem(frame.getBlockValues().getDifficultyBytes());
+    if (frame.stackSize() >= frame.getMaxStackSize()) {
+      return overflowResponse;
+    }
+    frame.pushStackItem(Objects.requireNonNull(frame.getBlockValues().getDifficultyBytes()));
     return successResponse;
   }
 }

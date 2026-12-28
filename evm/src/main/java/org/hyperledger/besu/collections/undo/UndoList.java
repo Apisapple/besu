@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.ListIterator;
 
 import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A list that supports rolling back the list to a prior state.
@@ -35,8 +36,8 @@ import jakarta.validation.constraints.NotNull;
  */
 public class UndoList<V> implements List<V>, Undoable {
 
-  record UndoEntry<V>(int index, boolean set, V value, long level) {
-    UndoEntry(final int index, final boolean set, final V value) {
+  record UndoEntry<V>(int index, boolean set, @Nullable V value, long level) {
+    UndoEntry(final int index, final boolean set, final @Nullable V value) {
       this(index, set, value, Undoable.incrementMarkStatic());
     }
 

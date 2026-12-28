@@ -38,7 +38,7 @@ import org.apache.tuweni.bytes.Bytes;
 /** Specification for the EVM execution. */
 public final class EvmSpec {
   private final EVM evm;
-  private PrecompileContractRegistry precompileContractRegistry;
+  private PrecompileContractRegistry precompileContractRegistry = new PrecompileContractRegistry();
   private List<ContractValidationRule> contractValidationRules =
       List.of(
           MaxCodeSizeRule.from(EvmSpecVersion.SPURIOUS_DRAGON, EvmConfiguration.DEFAULT),

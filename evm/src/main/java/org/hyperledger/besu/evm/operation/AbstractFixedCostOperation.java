@@ -31,7 +31,7 @@ abstract class AbstractFixedCostOperation extends AbstractOperation {
   protected final OperationResult outOfGasResponse;
 
   private final OperationResult underflowResponse;
-  private final OperationResult overflowResponse;
+  final OperationResult overflowResponse;
 
   /** The Gas cost. */
   protected final long gasCost;

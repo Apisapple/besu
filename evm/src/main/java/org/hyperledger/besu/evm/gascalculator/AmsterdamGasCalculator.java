@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Gas Calculator for Amsterdam hard fork.
@@ -385,7 +386,8 @@ public class AmsterdamGasCalculator extends OsakaGasCalculator {
   }
 
   @Override
-  public long selfDestructOperationGasCost(final Account recipient, final Wei inheritance) {
+  public long selfDestructOperationGasCost(
+      final @Nullable Account recipient, final Wei inheritance) {
     // EIP-8038: static cost (5,000) plus ACCOUNT_WRITE (9,000) when a positive balance is sent to a
     // new (non-existent or empty) beneficiary. The cold-access surcharge is added by the operation;
     // the NEW_ACCOUNT state gas is charged at the call site in SelfDestructOperation.

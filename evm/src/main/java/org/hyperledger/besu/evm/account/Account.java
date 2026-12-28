@@ -18,6 +18,8 @@ import org.hyperledger.besu.datatypes.Address;
 import org.hyperledger.besu.datatypes.Wei;
 import org.hyperledger.besu.evm.internal.CodeCache;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A world state account.
  *
@@ -48,7 +50,7 @@ public interface Account extends AccountState {
    *
    * @return the code cache, or null if not supported
    */
-  default CodeCache getCodeCache() {
+  default @Nullable CodeCache getCodeCache() {
     return null;
   }
 }

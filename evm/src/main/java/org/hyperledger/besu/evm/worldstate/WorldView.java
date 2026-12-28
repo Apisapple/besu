@@ -17,6 +17,8 @@ package org.hyperledger.besu.evm.worldstate;
 import org.hyperledger.besu.datatypes.Address;
 import org.hyperledger.besu.evm.account.Account;
 
+import org.jspecify.annotations.Nullable;
+
 /** Generic interface for a view over the accounts of the world state. */
 public interface WorldView {
   /** The constant EMPTY. */
@@ -29,5 +31,5 @@ public interface WorldView {
    * @return the {@link Account} corresponding to {@code address} or {@code null} if there is no
    *     such account.
    */
-  Account get(Address address);
+  @Nullable Account get(Address address);
 }

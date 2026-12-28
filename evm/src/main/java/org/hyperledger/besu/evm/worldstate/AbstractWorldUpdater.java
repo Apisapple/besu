@@ -28,6 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * An abstract implementation of a {@link WorldUpdater} that buffers update over the {@link
  * WorldView}* provided in the constructor in memory.
@@ -42,7 +44,7 @@ public abstract class AbstractWorldUpdater<W extends WorldView, A extends Accoun
 
   private final W world;
   // where the frames on top of this updater report balance observations, null where they end here
-  private final WorldUpdater balanceObserver;
+  private final @Nullable WorldUpdater balanceObserver;
   private final EvmConfiguration evmConfiguration;
 
   /** The Updated accounts. */
@@ -70,7 +72,7 @@ public abstract class AbstractWorldUpdater<W extends WorldView, A extends Accoun
    * @param address the address
    * @return the for mutation
    */
-  protected abstract A getForMutation(Address address);
+  protected abstract @Nullable A getForMutation(Address address);
 
   /**
    * Track update tracking account.
@@ -94,7 +96,7 @@ public abstract class AbstractWorldUpdater<W extends WorldView, A extends Accoun
   }
 
   @Override
-  public Account get(final Address address) {
+  public @Nullable Account get(final Address address) {
     // We may have updated it already, so check that first.
     final MutableAccount existing = updatedAccounts.get(address);
     if (existing != null) {
@@ -107,7 +109,7 @@ public abstract class AbstractWorldUpdater<W extends WorldView, A extends Accoun
   }
 
   @Override
-  public MutableAccount getAccount(final Address address) {
+  public @Nullable MutableAccount getAccount(final Address address) {
     // We may have updated it already, so check that first.
     final MutableAccount existing = updatedAccounts.get(address);
     if (existing != null) {

@@ -253,7 +253,8 @@ public final class JournalAccountV2 implements MutableAccount {
     if (slot.current != null && slot.epoch == storageEpoch) {
       return slot.current;
     }
-    final UInt256 value = readsParentStorage() ? parentAccount.getStorageValue(key) : UInt256.ZERO;
+    final Account parent = parentForStorage();
+    final UInt256 value = parent != null ? parent.getStorageValue(key) : UInt256.ZERO;
     if (slot.current != null) {
       // a value of another epoch comes back when the clear or creation is reverted
       journal.logSlot(slot);
@@ -310,18 +311,19 @@ public final class JournalAccountV2 implements MutableAccount {
 
   @Override
   public UInt256 getOriginalStorageValue(final UInt256 key) {
-    if (!readsParentStorage()) {
+    final Account parent = parentForStorage();
+    if (parent == null) {
       return UInt256.ZERO;
     }
     final Slot slot = slot(key);
     if (slot.original == null) {
-      slot.original = parentAccount.getOriginalStorageValue(key);
+      slot.original = parent.getOriginalStorageValue(key);
     }
     return slot.original;
   }
 
-  private boolean readsParentStorage() {
-    return !fresh && !storageCleared && parentAccount != null;
+  private @Nullable Account parentForStorage() {
+    return !fresh && !storageCleared ? parentAccount : null;
   }
 
   @Override
@@ -361,10 +363,9 @@ public final class JournalAccountV2 implements MutableAccount {
   @Override
   public NavigableMap<Bytes32, AccountStorageEntry> storageEntriesFrom(
       final Bytes32 startKeyHash, final int limit) {
+    final Account parent = parentForStorage();
     final NavigableMap<Bytes32, AccountStorageEntry> entries =
-        readsParentStorage()
-            ? parentAccount.storageEntriesFrom(startKeyHash, limit)
-            : new TreeMap<>();
+        parent != null ? parent.storageEntriesFrom(startKeyHash, limit) : new TreeMap<>();
     getUpdatedStorage().entrySet().stream()
         .map(entry -> AccountStorageEntry.forKeyAndValue(entry.getKey(), entry.getValue()))
         .filter(entry -> entry.getKeyHash().compareTo(startKeyHash) >= 0)

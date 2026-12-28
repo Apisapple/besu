@@ -14,6 +14,8 @@
  */
 package org.hyperledger.besu.evm.operation;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Shared decoder tables for EIP-8024 operations (DUPN, SWAPN, EXCHANGE).
  *
@@ -189,7 +191,7 @@ public final class Eip8024Decoder {
    * @param imm the immediate byte value (0-255)
    * @return an array of [n, m], or null if the immediate is invalid
    */
-  public static int[] decodePair(final int imm) {
+  public static int @Nullable [] decodePair(final int imm) {
     if (imm < 0 || imm > 255) {
       return null;
     }

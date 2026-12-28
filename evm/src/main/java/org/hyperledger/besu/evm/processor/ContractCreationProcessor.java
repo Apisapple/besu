@@ -27,6 +27,7 @@ import org.hyperledger.besu.evm.log.TransferLogEmitter;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -130,7 +131,8 @@ public class ContractCreationProcessor extends AbstractMessageProcessor {
     }
     try {
 
-      final MutableAccount sender = frame.getWorldUpdater().getSenderAccount(frame);
+      final MutableAccount sender =
+          Objects.requireNonNull(frame.getWorldUpdater().getSenderAccount(frame));
       sender.decrementBalance(frame.getValue());
 
       Address contractAddress = frame.getContractAddress();

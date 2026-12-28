@@ -29,6 +29,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 import com.google.common.collect.ImmutableList;
 import org.apache.tuweni.bytes.Bytes32;
@@ -73,7 +74,7 @@ public class EthTransferLogOperationTracer implements OperationTracer {
   @Override
   public void tracePreExecution(final MessageFrame frame) {
     // Emit log if self-destruct
-    if (frame.getCurrentOperation().getOpcode() == 0xFF) {
+    if (Objects.requireNonNull(frame.getCurrentOperation()).getOpcode() == 0xFF) {
       emitSelfDestructLog(frame);
     }
   }
@@ -84,7 +85,7 @@ public class EthTransferLogOperationTracer implements OperationTracer {
     if (operationResult.getHaltReason() != null) {
       return;
     }
-    final int opcode = frame.getCurrentOperation().getOpcode();
+    final int opcode = Objects.requireNonNull(frame.getCurrentOperation()).getOpcode();
     if (opcode >= LOG0 && opcode <= LOG4) {
       final List<Log> frameLogs = frame.getLogs();
       if (!frameLogs.isEmpty()) {
@@ -107,7 +108,8 @@ public class EthTransferLogOperationTracer implements OperationTracer {
   private void emitSelfDestructLog(final MessageFrame frame) {
     final Address beneficiaryAddress = Words.toAddress(TracedStack.item(frame, 0));
     final Address originatorAddress = frame.getRecipientAddress();
-    final MutableAccount originatorAccount = frame.getWorldUpdater().getAccount(originatorAddress);
+    final MutableAccount originatorAccount =
+        Objects.requireNonNull(frame.getWorldUpdater().getAccount(originatorAddress));
     final Wei originatorBalance = originatorAccount.getBalance();
     emitTransferLogs(frame.getRecipientAddress(), beneficiaryAddress, originatorBalance);
   }

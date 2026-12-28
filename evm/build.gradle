@@ -17,6 +17,19 @@
 apply plugin: 'java-library'
 apply plugin: 'idea'
 
+compileJava {
+  options.errorprone {
+    check('NullAway', net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
+    option('NullAway:AnnotatedPackages', 'org.hyperledger.besu.evm,org.hyperledger.besu.collections')
+  }
+}
+
+tasks.named('compileTestJava', JavaCompile).configure {
+  options.errorprone {
+    check('NullAway', net.ltgt.gradle.errorprone.CheckSeverity.OFF)
+  }
+}
+
 jar {
   archiveBaseName = rootProject.calculateArtifactId(project)
   manifest {
@@ -32,6 +45,7 @@ jar {
 }
 
 dependencies {
+  errorprone 'com.uber.nullaway:nullaway'
   api 'org.slf4j:slf4j-api'
 
   annotationProcessor 'com.google.dagger:dagger-compiler'

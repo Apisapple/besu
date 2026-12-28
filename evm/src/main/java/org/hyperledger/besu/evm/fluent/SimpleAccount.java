@@ -31,11 +31,12 @@ import com.google.common.base.Suppliers;
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.bytes.Bytes32;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /** The Simple account. */
 public class SimpleAccount implements MutableAccount {
 
-  private final Account parent;
+  private final @Nullable Account parent;
 
   private boolean immutable = false;
 
@@ -70,7 +71,7 @@ public class SimpleAccount implements MutableAccount {
    * @param code the code
    */
   public SimpleAccount(
-      final Account parent,
+      final @Nullable Account parent,
       final Address address,
       final long nonce,
       final Wei balance,

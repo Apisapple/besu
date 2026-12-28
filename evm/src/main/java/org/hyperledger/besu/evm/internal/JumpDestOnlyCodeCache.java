@@ -20,6 +20,7 @@ import org.hyperledger.besu.evm.Code;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Weigher;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A cache for jump destination only code.
@@ -55,7 +56,7 @@ public class JumpDestOnlyCodeCache {
    * @param codeHash the code hash
    * @return if present, null otherwise
    */
-  public Code getIfPresent(final Hash codeHash) {
+  public @Nullable Code getIfPresent(final Hash codeHash) {
     return cache.getIfPresent(codeHash);
   }
 

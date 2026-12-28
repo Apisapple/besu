@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /** The interface Operation tracer. */
 public interface OperationTracer {
@@ -65,7 +66,7 @@ public interface OperationTracer {
    * @param output the output
    */
   default void tracePrecompileCall(
-      final MessageFrame frame, final long gasRequirement, final Bytes output) {}
+      final MessageFrame frame, final long gasRequirement, final @Nullable Bytes output) {}
 
   /**
    * Trace account creation result.

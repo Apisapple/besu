@@ -28,6 +28,7 @@ import org.hyperledger.besu.evm.account.MutableAccount;
 
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.TreeMap;
 
 import org.apache.tuweni.bytes.Bytes;
@@ -53,7 +54,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
   private long transactionBoundaryMark;
   private final UndoScalar<Long> nonce;
   private final UndoScalar<Wei> balance;
-  private final UndoScalar<Bytes> code;
+  private final UndoScalar<Optional<Bytes>> code;
   private final UndoScalar<Hash> codeHash;
   private final UndoScalar<Boolean> deleted;
 
@@ -78,7 +79,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
     this.nonce = UndoScalar.of(0L);
     this.balance = UndoScalar.of(Wei.ZERO);
 
-    this.code = UndoScalar.of(Bytes.EMPTY);
+    this.code = UndoScalar.of(Optional.of(Bytes.EMPTY));
     this.codeHash = UndoScalar.of(Hash.EMPTY);
     this.deleted = UndoScalar.of(Boolean.FALSE);
     this.updatedStorage = UndoNavigableMap.of(new TreeMap<>());
@@ -117,7 +118,9 @@ public class JournaledAccount implements MutableAccount, Undoable {
       this.balance = UndoScalar.of(account.getBalance());
 
       final Hash initialCodeHash = account.getCodeHash();
-      this.code = UndoScalar.of(Hash.EMPTY.equals(initialCodeHash) ? Bytes.EMPTY : null);
+      this.code =
+          UndoScalar.of(
+              Hash.EMPTY.equals(initialCodeHash) ? Optional.of(Bytes.EMPTY) : Optional.empty());
       this.codeHash = UndoScalar.of(initialCodeHash);
 
       this.deleted = UndoScalar.of(Boolean.FALSE);
@@ -134,7 +137,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
    * @return The original account over which this tracks updates, or {@code null} if this is a newly
    *     created account.
    */
-  public MutableAccount getWrappedAccount() {
+  public @Nullable MutableAccount getWrappedAccount() {
     return account;
   }
 
@@ -226,11 +229,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
 
   @Override
   public Bytes getCode() {
-    Bytes currentCode = code.get();
-    if (currentCode == null) {
-      currentCode = account == null ? Bytes.EMPTY : account.getCode();
-    }
-    return currentCode;
+    return code.get().orElseGet(() -> account == null ? Bytes.EMPTY : account.getCode());
   }
 
   @Override
@@ -269,7 +268,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
     if (newCodeHash.equals(codeHash.get())) {
       return;
     }
-    this.code.set(code == null ? Bytes.EMPTY : code);
+    this.code.set(Optional.of(code == null ? Bytes.EMPTY : code));
     this.codeHash.set(newCodeHash);
   }
 
@@ -372,7 +371,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
         address,
         nonce,
         balance,
-        code.mark() >= transactionBoundaryMark ? "[not updated]" : code.get(),
+        code.mark() >= transactionBoundaryMark ? "[not updated]" : code.get().orElse(null),
         storage);
   }
 
@@ -402,7 +401,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
 
   /** Commit this journaled account entry to the parent, if it is not a journaled account. */
   public void commit() {
-    if (!(account instanceof JournaledAccount)) {
+    if (account != null && !(account instanceof JournaledAccount)) {
       if (nonce.updated()) {
         account.setNonce(nonce.get());
       }
@@ -410,7 +409,7 @@ public class JournaledAccount implements MutableAccount, Undoable {
         account.setBalance(balance.get());
       }
       if (code.updated()) {
-        account.setCode(code.get() == null ? Bytes.EMPTY : code.get());
+        account.setCode(code.get().orElse(Bytes.EMPTY));
       }
       if (storageWasCleared.get()) {
         account.clearStorage();

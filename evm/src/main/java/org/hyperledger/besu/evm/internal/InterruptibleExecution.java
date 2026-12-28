@@ -16,6 +16,8 @@ package org.hyperledger.besu.evm.internal;
 
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * One cancellable unit of EVM work: records the thread running it so {@link #interrupt()} can stop
  * it through the {@link EvmKillSwitch}, pairing each scoped arm with its release.
@@ -37,7 +39,7 @@ import java.util.function.Supplier;
 public final class InterruptibleExecution {
 
   // All guarded by this.
-  private Thread thread;
+  private @Nullable Thread thread;
   private boolean interrupted;
   private boolean interruptedBeforeRun;
   private long killToken;

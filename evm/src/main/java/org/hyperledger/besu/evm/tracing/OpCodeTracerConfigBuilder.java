@@ -25,7 +25,7 @@ public final class OpCodeTracerConfigBuilder {
   private boolean traceMemory;
   private boolean traceStack;
   private boolean traceReturnData;
-  private Set<String> traceOpcodes;
+  private Set<String> traceOpcodes = Collections.emptySet();
   private boolean eip3155Strict;
   private int limit;
 

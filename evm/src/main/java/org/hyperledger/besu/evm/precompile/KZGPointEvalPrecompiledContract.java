@@ -22,6 +22,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.internal.Words;
 
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -33,6 +34,7 @@ import ethereum.ckzg4844.CKZG4844JNI;
 import jakarta.validation.constraints.NotNull;
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.bytes.Bytes32;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,7 +61,7 @@ public class KZGPointEvalPrecompiledContract implements PrecompiledContract {
 
   private static final Logger LOG = LoggerFactory.getLogger(KZGPointEvalPrecompiledContract.class);
 
-  private static Bytes successResult;
+  private static @Nullable Bytes successResult;
 
   @VisibleForTesting
   static void loadLib() {
@@ -289,7 +291,9 @@ public class KZGPointEvalPrecompiledContract implements PrecompiledContract {
         res =
             new PrecompileInputResultTuple(
                 enableResultCaching ? input.copy() : input,
-                PrecompileContractResult.success(successResult));
+                PrecompileContractResult.success(
+                    Objects.requireNonNull(
+                        successResult, "KZG trusted setup has not been initialized")));
       } else {
         res =
             new PrecompileInputResultTuple(

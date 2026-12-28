@@ -19,6 +19,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import java.lang.reflect.Array;
 import java.util.Arrays;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * An operand stack for the Ethereum Virtual machine (EVM). This stack allocates the entire stack at
  * initialization time.
@@ -85,7 +87,7 @@ public class FixedStack<T> {
    *
    * @return the T entry
    */
-  public T peek() {
+  public @Nullable T peek() {
     if (top < 0) {
       return null;
     } else {

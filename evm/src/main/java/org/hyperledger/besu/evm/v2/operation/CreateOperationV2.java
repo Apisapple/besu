@@ -23,6 +23,8 @@ import org.hyperledger.besu.evm.account.Account;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
+import java.util.Objects;
+
 /** The Create operation. */
 public class CreateOperationV2 extends AbstractCreateOperationV2 {
 
@@ -48,7 +50,7 @@ public class CreateOperationV2 extends AbstractCreateOperationV2 {
 
   @Override
   protected Address generateTargetContractAddress(final MessageFrame frame, final Code initcode) {
-    final Account sender = getAccount(frame.getRecipientAddress(), frame);
+    final Account sender = Objects.requireNonNull(getAccount(frame.getRecipientAddress(), frame));
     // Decrement nonce by 1 to normalize the effect of transaction execution
     return Address.contractAddress(frame.getRecipientAddress(), sender.getNonce() - 1L);
   }

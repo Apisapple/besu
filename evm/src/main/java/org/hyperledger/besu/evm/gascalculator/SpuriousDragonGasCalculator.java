@@ -24,6 +24,8 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /** The Spurious dragon gas calculator. */
 public class SpuriousDragonGasCalculator extends TangerineWhistleGasCalculator {
 
@@ -95,7 +97,8 @@ public class SpuriousDragonGasCalculator extends TangerineWhistleGasCalculator {
   }
 
   @Override
-  public long selfDestructOperationGasCost(final Account recipient, final Wei inheritance) {
+  public long selfDestructOperationGasCost(
+      final @Nullable Account recipient, final Wei inheritance) {
     if ((recipient == null || recipient.isEmpty()) && !inheritance.isZero()) {
       return SELFDESTRUCT_OPERATION_CREATES_NEW_ACCOUNT;
     } else {

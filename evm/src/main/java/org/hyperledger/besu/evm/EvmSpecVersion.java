@@ -18,8 +18,10 @@ import org.hyperledger.besu.datatypes.HardforkId;
 import org.hyperledger.besu.datatypes.HardforkId.MainnetHardforkId;
 
 import java.util.Comparator;
+import java.util.Objects;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -145,7 +147,7 @@ public enum EvmSpecVersion {
         answer = version;
       }
     }
-    return answer;
+    return Objects.requireNonNull(answer);
   }
 
   /**
@@ -205,7 +207,7 @@ public enum EvmSpecVersion {
    * @param name The name of the fork, such as "shanghai" or "berlin"
    * @return the EVM spec version for that fork, or null if no fork matched.
    */
-  public static EvmSpecVersion fromName(final String name) {
+  public static @Nullable EvmSpecVersion fromName(final String name) {
     for (var version : EvmSpecVersion.values()) {
       if (version.name().equalsIgnoreCase(name)) {
         return version;

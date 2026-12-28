@@ -41,6 +41,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -49,6 +50,7 @@ import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.bytes.Bytes32;
 import org.apache.tuweni.bytes.MutableBytes;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -212,16 +214,16 @@ public class MessageFrame {
   private int pc;
   private final Memory memory = new Memory();
   // null on a frame EVM v2 runs, which only uses the v2 stack
-  private final OperandStack stack;
+  private final @Nullable OperandStack stack;
   // EVM v2 stack: 4 longs per 256-bit word (index 0 = most significant, index 3 = least
   // significant). Null once released, so that a completed frame cannot touch a later frame's stack
-  private long[] stackDataV2;
+  private long @Nullable [] stackDataV2;
   // EVM v2: the array the input data lies in, from inputDataOffsetV2 for inputDataSizeV2 bytes.
   // For a frame a CALL creates it is the caller's memory, which cannot change while the caller is
   // suspended; for any other frame it is materialised from the input data on first use, while the
   // offset (0) and size (the input data's size) are set when the frame is built. Must not be
   // modified
-  private byte[] inputDataArrayV2;
+  private byte @Nullable [] inputDataArrayV2;
   private int inputDataOffsetV2;
   private int inputDataSizeV2;
   // the call depth whose free v2 stack this frame takes and returns
@@ -229,13 +231,13 @@ public class MessageFrame {
   private int stackTopV2;
   // Tracer view of the v2 stack: the item last handed out per slot, reused while the slot is
   // unchanged so that tracers snapshotting the stack every step share objects, as on v1
-  private Bytes32[] stackViewV2;
+  private @Nullable Bytes32 @Nullable [] stackViewV2;
   // Only a tracer that traces operations reads the memory and storage updates operations record,
   // so the v2 write methods record them only for one
   private boolean recordsUpdatesForTracerV2 = true;
   private Bytes output = Bytes.EMPTY;
   private Bytes returnData = Bytes.EMPTY;
-  private Code createdCode = null;
+  private @Nullable Code createdCode = null;
   private final boolean isStatic;
 
   // EIP-8037: state gas drawn from gasRemaining once the reservoir ran dry. Frame-local, so
@@ -260,7 +262,7 @@ public class MessageFrame {
   private final Map<String, Object> contextVariables;
 
   private Optional<ExceptionalHaltReason> exceptionalHaltReason = Optional.empty();
-  private Operation currentOperation;
+  private @Nullable Operation currentOperation;
   private final Consumer<MessageFrame> completer;
   private Optional<MemoryEntry> maybeUpdatedMemory = Optional.empty();
   private Optional<StorageEntry> maybeUpdatedStorage = Optional.empty();
@@ -472,7 +474,7 @@ public class MessageFrame {
    *
    * @return the code that was created
    */
-  public Code getCreatedCode() {
+  public @Nullable Code getCreatedCode() {
     return createdCode;
   }
 
@@ -516,7 +518,7 @@ public class MessageFrame {
    * @throws NullPointerException if EVM v2 runs the frame, which has no EVM v1 stack
    */
   public Bytes getStackItem(final int offset) {
-    return stack.get(offset);
+    return Objects.requireNonNull(stack).get(offset);
   }
 
   /**
@@ -526,7 +528,7 @@ public class MessageFrame {
    * @throws UnderflowException if the stack is empty
    */
   public Bytes popStackItem() {
-    return stack.pop();
+    return Objects.requireNonNull(stack).pop();
   }
 
   /**
@@ -535,7 +537,7 @@ public class MessageFrame {
    * @param n The number of items to pop off the stack
    */
   public void popStackItems(final int n) {
-    stack.bulkPop(n);
+    Objects.requireNonNull(stack).bulkPop(n);
   }
 
   /**
@@ -544,7 +546,7 @@ public class MessageFrame {
    * @param value The value to push onto the stack.
    */
   public void pushStackItem(final Bytes value) {
-    stack.push(value);
+    Objects.requireNonNull(stack).push(value);
   }
 
   /**
@@ -555,7 +557,7 @@ public class MessageFrame {
    * @throws IllegalStateException if the stack is too small
    */
   public void setStackItem(final int offset, final Bytes value) {
-    stack.set(offset, value);
+    Objects.requireNonNull(stack).set(offset, value);
   }
 
   /**
@@ -568,7 +570,7 @@ public class MessageFrame {
    * @throws NullPointerException if EVM v2 runs the frame, which has no EVM v1 stack
    */
   public int stackSize() {
-    return stack.size();
+    return Objects.requireNonNull(stack).size();
   }
 
   // region --- EVM v2 long[] stack operations ---
@@ -601,11 +603,12 @@ public class MessageFrame {
     if (stackViewV2 == null) {
       stackViewV2 = new Bytes32[DEFAULT_MAX_STACK_SIZE];
     }
+    final long[] data = Objects.requireNonNull(stackDataV2);
     final Bytes32 cached = stackViewV2[slot];
-    if (cached != null && StackUtil.wordEquals(cached, stackDataV2, stackTopV2, offset)) {
+    if (cached != null && StackUtil.wordEquals(cached, data, stackTopV2, offset)) {
       return cached;
     }
-    final Bytes32 item = StackUtil.readBytes32At(stackDataV2, stackTopV2, offset);
+    final Bytes32 item = StackUtil.readBytes32At(data, stackTopV2, offset);
     stackViewV2[slot] = item;
     return item;
   }
@@ -616,7 +619,7 @@ public class MessageFrame {
    * @return the raw data array
    */
   public long[] stackDataV2() {
-    return stackDataV2;
+    return Objects.requireNonNull(stackDataV2);
   }
 
   /**
@@ -890,7 +893,7 @@ public class MessageFrame {
    *
    * @param revertReason the revert reason
    */
-  public void setRevertReason(final Bytes revertReason) {
+  public void setRevertReason(final @Nullable Bytes revertReason) {
     this.revertReason = Optional.ofNullable(revertReason);
   }
 
@@ -1731,7 +1734,7 @@ public class MessageFrame {
    *
    * @return the current operation
    */
-  public Operation getCurrentOperation() {
+  public @Nullable Operation getCurrentOperation() {
     return currentOperation;
   }
 
@@ -1752,7 +1755,7 @@ public class MessageFrame {
    * @return the context variable
    */
   @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
-  public <T> T getContextVariable(final String name) {
+  public <T> @Nullable T getContextVariable(final String name) {
     return (T) contextVariables.get(name);
   }
 
@@ -1883,27 +1886,27 @@ public class MessageFrame {
   /** The MessageFrame Builder. */
   public static class Builder {
 
-    private MessageFrame parentMessageFrame;
-    private Type type;
-    private WorldUpdater worldUpdater;
-    private Long initialGas;
-    private Address address;
-    private Address originator;
-    private Address contract;
-    private Wei gasPrice;
+    private @Nullable MessageFrame parentMessageFrame;
+    private @Nullable Type type;
+    private @Nullable WorldUpdater worldUpdater;
+    private @Nullable Long initialGas;
+    private @Nullable Address address;
+    private @Nullable Address originator;
+    private @Nullable Address contract;
+    private @Nullable Wei gasPrice;
     private Wei blobGasPrice = Wei.ZERO;
-    private Bytes inputData;
-    private Address sender;
-    private Wei value;
-    private Wei apparentValue;
-    private Code code;
-    private BlockValues blockValues;
+    private @Nullable Bytes inputData;
+    private @Nullable Address sender;
+    private @Nullable Wei value;
+    private @Nullable Wei apparentValue;
+    private @Nullable Code code;
+    private @Nullable BlockValues blockValues;
     private int maxStackSize = DEFAULT_MAX_STACK_SIZE;
     private boolean isStatic = false;
-    private Consumer<MessageFrame> completer;
-    private Address miningBeneficiary;
-    private BlockHashLookup blockHashLookup;
-    private Map<String, Object> contextVariables;
+    private @Nullable Consumer<MessageFrame> completer;
+    private @Nullable Address miningBeneficiary;
+    private @Nullable BlockHashLookup blockHashLookup;
+    private @Nullable Map<String, Object> contextVariables;
     private Optional<Bytes> reason = Optional.empty();
     private Set<Address> eip2930AccessListWarmAddresses = emptySet();
     private Set<AddressStorageSlotKey> eip2930AccessListWarmStorage = emptySet();
@@ -2287,21 +2290,21 @@ public class MessageFrame {
 
       if (parentMessageFrame == null) {
         HashSet<Address> warmedUpAddresses = new HashSet<>();
-        warmedUpAddresses.add(contract);
+        warmedUpAddresses.add(Objects.requireNonNull(contract));
         newTxContext =
             TxContext.forTransaction(
-                blockHashLookup,
+                Objects.requireNonNull(blockHashLookup),
                 maxStackSize,
                 UndoSet.of(warmedUpAddresses),
-                originator,
-                gasPrice,
+                Objects.requireNonNull(originator),
+                Objects.requireNonNull(gasPrice),
                 blobGasPrice,
-                blockValues,
-                miningBeneficiary,
+                Objects.requireNonNull(blockValues),
+                Objects.requireNonNull(miningBeneficiary),
                 versionedHashes,
                 initialStateGasReservoir,
                 operationTracer);
-        updater = worldUpdater;
+        updater = Objects.requireNonNull(worldUpdater);
         newStatic = isStatic;
         newEnableEvmV2 = enableEvmV2;
       } else {
@@ -2309,30 +2312,30 @@ public class MessageFrame {
         updater = parentMessageFrame.getWorldUpdater().updater();
         newStatic = isStatic || parentMessageFrame.isStatic;
         newEnableEvmV2 = parentMessageFrame.runsOnEvmV2();
-        parentMessageFrame.warmUpAddress(contract);
+        parentMessageFrame.warmUpAddress(Objects.requireNonNull(contract));
       }
 
       MessageFrame messageFrame =
           new MessageFrame(
               newEnableEvmV2,
-              type,
+              Objects.requireNonNull(type),
               updater,
-              initialGas,
-              address,
-              contract,
-              inputData,
-              sender,
-              value,
-              apparentValue,
-              code,
+              Objects.requireNonNull(initialGas),
+              Objects.requireNonNull(address),
+              Objects.requireNonNull(contract),
+              Objects.requireNonNull(inputData),
+              Objects.requireNonNull(sender),
+              Objects.requireNonNull(value),
+              Objects.requireNonNull(apparentValue),
+              Objects.requireNonNull(code),
               newStatic,
-              completer,
+              Objects.requireNonNull(completer),
               contextVariables == null ? Map.of() : contextVariables,
               reason,
               newTxContext,
               eip7928AccessList);
       newTxContext.messageFrameStack().addFirst(messageFrame);
-      messageFrame.warmUpAddress(sender);
+      messageFrame.warmUpAddress(Objects.requireNonNull(sender));
       for (Address a : eip2930AccessListWarmAddresses) {
         messageFrame.warmUpAddress(a);
       }

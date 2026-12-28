@@ -39,6 +39,7 @@ import org.hyperledger.besu.evm.worldstate.CodeDelegationHelper;
 import java.util.Optional;
 
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A skeleton class for implementing call operations.
@@ -410,7 +411,7 @@ public abstract class AbstractCallOperation extends AbstractOperation {
    * @param account the account which codes needs to be retrieved
    * @return the code
    */
-  protected Code getCode(final EVM evm, final MessageFrame frame, final Account account) {
+  protected Code getCode(final EVM evm, final MessageFrame frame, final @Nullable Account account) {
     if (account == null) {
       return Code.EMPTY_CODE;
     }

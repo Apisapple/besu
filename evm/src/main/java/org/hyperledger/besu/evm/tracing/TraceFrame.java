@@ -30,6 +30,7 @@ import java.util.OptionalLong;
 import com.google.common.base.MoreObjects;
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /** Collects information about the current execution frame during a trace. */
 public class TraceFrame {
@@ -41,14 +42,14 @@ public class TraceFrame {
   private final long gasRefund;
   private final int depth;
   private final Optional<ExceptionalHaltReason> exceptionalHaltReason;
-  private final Address recipient;
-  private final Wei value;
-  private final Bytes inputData;
-  private final Bytes outputData;
+  private final @Nullable Address recipient;
+  private final @Nullable Wei value;
+  private final @Nullable Bytes inputData;
+  private final @Nullable Bytes outputData;
   private final Optional<Bytes[]> stack;
   private final Optional<Bytes[]> memory;
   private final Optional<Map<UInt256, UInt256>> storage;
-  private final WorldUpdater worldUpdater;
+  private final @Nullable WorldUpdater worldUpdater;
   private final Optional<Bytes> revertReason;
   private final Optional<Map<Address, Wei>> maybeRefunds;
   private final Optional<Code> maybeCode;
@@ -136,14 +137,14 @@ public class TraceFrame {
     private long gasRefund;
     private int depth;
     private Optional<ExceptionalHaltReason> exceptionalHaltReason = Optional.empty();
-    private Address recipient;
-    private Wei value;
-    private Bytes inputData;
-    private Bytes outputData;
+    private @Nullable Address recipient;
+    private @Nullable Wei value;
+    private @Nullable Bytes inputData;
+    private @Nullable Bytes outputData;
     private Optional<Bytes[]> stack = Optional.empty();
     private Optional<Bytes[]> memory = Optional.empty();
     private Optional<Map<UInt256, UInt256>> storage = Optional.empty();
-    private WorldUpdater worldUpdater;
+    private @Nullable WorldUpdater worldUpdater;
     private Optional<Bytes> revertReason = Optional.empty();
     private Optional<Map<Address, Wei>> maybeRefunds = Optional.empty();
     private Optional<Code> maybeCode = Optional.empty();
@@ -681,7 +682,7 @@ public class TraceFrame {
    *
    * @return the address being sent to
    */
-  public Address getRecipient() {
+  public @Nullable Address getRecipient() {
     return recipient;
   }
 
@@ -690,7 +691,7 @@ public class TraceFrame {
    *
    * @return amount being sent
    */
-  public Wei getValue() {
+  public @Nullable Wei getValue() {
     return value;
   }
 
@@ -699,7 +700,7 @@ public class TraceFrame {
    *
    * @return data to execute over
    */
-  public Bytes getInputData() {
+  public @Nullable Bytes getInputData() {
     return this.inputData;
   }
 
@@ -708,7 +709,7 @@ public class TraceFrame {
    *
    * @return computed data to return
    */
-  public Bytes getOutputData() {
+  public @Nullable Bytes getOutputData() {
     return outputData;
   }
 
@@ -748,7 +749,7 @@ public class TraceFrame {
    *
    * @return handle to the state updater
    */
-  public WorldUpdater getWorldUpdater() {
+  public @Nullable WorldUpdater getWorldUpdater() {
     return worldUpdater;
   }
 

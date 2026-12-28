@@ -25,6 +25,8 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 import org.hyperledger.besu.evm.v2.worldstate.JournalAccountV2;
 
+import java.util.Objects;
+
 import org.apache.tuweni.units.bigints.UInt256;
 
 /** The SLoad operation. */
@@ -56,7 +58,7 @@ public class SLoadOperationV2 extends AbstractOperationV2 {
 
   @Override
   public OperationResult execute(final MessageFrame frame, final EVM evm) {
-    final Account account = getAccount(frame.getRecipientAddress(), frame);
+    final Account account = Objects.requireNonNull(getAccount(frame.getRecipientAddress(), frame));
     if (!frame.stackHasItemsV2(1)) return underflowResponse;
     final long[] stack = frame.stackDataV2();
     final int top = frame.stackTopV2();

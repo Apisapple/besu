@@ -163,7 +163,7 @@ public class P256VerifyPrecompiledContract extends AbstractPrecompiledContract {
         res = computeDefault(input);
       }
 
-      if (enableResultCaching) {
+      if (cacheKey != null) {
         p256VerifyCache.put(cacheKey, res);
       }
       return res.cachedResult();

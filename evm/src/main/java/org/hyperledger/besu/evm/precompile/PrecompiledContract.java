@@ -22,6 +22,7 @@ import java.util.Optional;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.validation.constraints.NotNull;
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A pre-compiled contract.
@@ -67,7 +68,7 @@ public interface PrecompiledContract {
    * @param haltReason the exceptional halt reason
    */
   record PrecompileContractResult(
-      Bytes output,
+      @Nullable Bytes output,
       boolean isRefundGas,
       MessageFrame.State state,
       Optional<ExceptionalHaltReason> haltReason) {
@@ -102,7 +103,7 @@ public interface PrecompiledContract {
      * @return the precompile contract result
      */
     public static PrecompileContractResult halt(
-        final Bytes output, final Optional<ExceptionalHaltReason> haltReason) {
+        final @Nullable Bytes output, final Optional<ExceptionalHaltReason> haltReason) {
       if (haltReason.isEmpty()) {
         throw new IllegalArgumentException("Halt reason cannot be empty");
       }

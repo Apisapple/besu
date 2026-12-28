@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 /** Encapsulates a group of {@link PrecompiledContract}s used together. */
 public class PrecompileContractRegistry {
 
@@ -37,7 +39,7 @@ public class PrecompileContractRegistry {
    * @param address the address
    * @return the precompiled contract
    */
-  public PrecompiledContract get(final Address address) {
+  public @Nullable PrecompiledContract get(final Address address) {
     return precompiles.get(address);
   }
 

@@ -349,7 +349,7 @@ final class TransactionJournalV2 {
       }
       account.slots.forEach(
           (key, slot) -> {
-            if (account.isWritten(slot)) {
+            if (account.isWritten(slot) && slot.current != null) {
               target.setStorageValue(key.value, slot.current);
             }
           });

@@ -40,8 +40,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class UndoTable<R, C, V> implements Table<R, C, V>, Undoable {
 
-  record UndoEntry<R, C, V>(R row, C column, V value, long level) {
-    UndoEntry(final R row, final C column, final V value) {
+  record UndoEntry<R, C, V>(@Nullable R row, @Nullable C column, @Nullable V value, long level) {
+    UndoEntry(final @Nullable R row, final @Nullable C column, final @Nullable V value) {
       this(row, column, value, Undoable.incrementMarkStatic());
     }
   }
@@ -103,28 +103,28 @@ public class UndoTable<R, C, V> implements Table<R, C, V>, Undoable {
   }
 
   @Override
-  public boolean contains(final Object rowKey, final Object columnKey) {
+  public boolean contains(final @Nullable Object rowKey, final @Nullable Object columnKey) {
     return delegate.contains(rowKey, columnKey);
   }
 
   @Override
-  public boolean containsRow(final Object rowKey) {
+  public boolean containsRow(final @Nullable Object rowKey) {
     return delegate.containsRow(rowKey);
   }
 
   @Override
-  public boolean containsColumn(final Object columnKey) {
+  public boolean containsColumn(final @Nullable Object columnKey) {
     return delegate.containsColumn(columnKey);
   }
 
   @Override
-  public boolean containsValue(final Object value) {
+  public boolean containsValue(final @Nullable Object value) {
     return delegate.containsValue(value);
   }
 
   @Override
   @Nullable
-  public V get(final Object rowKey, final Object columnKey) {
+  public V get(final @Nullable Object rowKey, final @Nullable Object columnKey) {
     return delegate.get(rowKey, columnKey);
   }
 
@@ -136,7 +136,7 @@ public class UndoTable<R, C, V> implements Table<R, C, V>, Undoable {
   @Override
   @CanIgnoreReturnValue
   @Nullable
-  public V put(final R rowKey, final C columnKey, final V value) {
+  public V put(final @Nullable R rowKey, final @Nullable C columnKey, final @Nullable V value) {
     V oldV = delegate.put(rowKey, columnKey, value);
     undoLog.add(new UndoEntry<>(rowKey, columnKey, oldV));
     return oldV;
@@ -157,19 +157,19 @@ public class UndoTable<R, C, V> implements Table<R, C, V>, Undoable {
   @Override
   @CanIgnoreReturnValue
   @Nullable
-  public V remove(final Object rowKey, final Object columnKey) {
+  public V remove(final @Nullable Object rowKey, final @Nullable Object columnKey) {
     V oldV = delegate.remove(rowKey, columnKey);
     undoLog.add(new UndoEntry<>((R) rowKey, (C) columnKey, oldV));
     return oldV;
   }
 
   @Override
-  public Map<C, V> row(final R rowKey) {
+  public Map<C, V> row(final @Nullable R rowKey) {
     return Collections.unmodifiableMap(delegate.row(rowKey));
   }
 
   @Override
-  public Map<R, V> column(final C columnKey) {
+  public Map<R, V> column(final @Nullable C columnKey) {
     return Collections.unmodifiableMap(delegate.column(columnKey));
   }
 
@@ -204,7 +204,7 @@ public class UndoTable<R, C, V> implements Table<R, C, V>, Undoable {
   }
 
   @Override
-  public boolean equals(final Object o) {
+  public boolean equals(final @Nullable Object o) {
     return o instanceof UndoTable && delegate.equals(o);
   }
 

@@ -128,7 +128,7 @@ public class UpdateTrackingAccount<A extends Account> implements MutableAccount 
    * @return The original account over which this tracks updates, or {@code null} if this is a newly
    *     created account.
    */
-  public A getWrappedAccount() {
+  public @Nullable A getWrappedAccount() {
     return account;
   }
 
@@ -156,7 +156,7 @@ public class UpdateTrackingAccount<A extends Account> implements MutableAccount 
   }
 
   @Override
-  public CodeCache getCodeCache() {
+  public @Nullable CodeCache getCodeCache() {
     return codeCache;
   }
 

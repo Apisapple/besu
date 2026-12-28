@@ -29,6 +29,7 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 import org.hyperledger.besu.evm.internal.Words;
 
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /** The PAY operation */
 public class PayOperation extends AbstractOperation {
@@ -97,7 +98,7 @@ public class PayOperation extends AbstractOperation {
   private long cost(
       final Address to,
       final boolean hasValue,
-      final Account recipient,
+      final @Nullable Account recipient,
       final boolean accountIsWarm) {
     long cost = 0;
     if (hasValue) {

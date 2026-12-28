@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A map that supports rolling back the map to a prior state.
@@ -37,8 +38,8 @@ import jakarta.validation.constraints.NotNull;
  */
 public class UndoMap<K, V> implements Map<K, V>, Undoable {
 
-  record UndoEntry<K, V>(K key, V value, long level) {
-    UndoEntry(final K key, final V value) {
+  record UndoEntry<K, V>(K key, @Nullable V value, long level) {
+    UndoEntry(final K key, final @Nullable V value) {
       this(key, value, Undoable.incrementMarkStatic());
     }
   }
@@ -106,12 +107,12 @@ public class UndoMap<K, V> implements Map<K, V>, Undoable {
   }
 
   @Override
-  public V get(final Object key) {
+  public @Nullable V get(final Object key) {
     return delegate.get(key);
   }
 
   @Override
-  public V put(final @NotNull K key, final @NotNull V value) {
+  public @Nullable V put(final @NotNull K key, final @NotNull V value) {
     Objects.requireNonNull(value);
     final V oldValue = delegate.put(key, value);
     if (!value.equals(oldValue)) {
@@ -122,7 +123,7 @@ public class UndoMap<K, V> implements Map<K, V>, Undoable {
 
   @SuppressWarnings("unchecked")
   @Override
-  public V remove(final Object key) {
+  public @Nullable V remove(final Object key) {
     final V oldValue = delegate.remove(key);
     if (oldValue != null) {
       undoLog.add(new UndoEntry<>((K) key, oldValue));

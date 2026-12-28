@@ -47,6 +47,7 @@ import java.util.function.Supplier;
 
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides various gas cost lookups and calculations used during block processing.
@@ -408,7 +409,8 @@ public interface GasCalculator {
    * @param inheritance The amount the recipient will receive
    * @return the cost for executing the self destruct operation
    */
-  default long selfDestructOperationGasCost(final Account recipient, final Wei inheritance) {
+  default long selfDestructOperationGasCost(
+      final @Nullable Account recipient, final Wei inheritance) {
     return selfDestructOperationStaticGasCost();
   }
 
@@ -743,7 +745,7 @@ public interface GasCalculator {
    * @return the gas cost
    */
   default long calculateCodeDelegationResolutionGas(
-      final MessageFrame frame, final Account targetAccount) {
+      final MessageFrame frame, final @Nullable Account targetAccount) {
     return 0L;
   }
 

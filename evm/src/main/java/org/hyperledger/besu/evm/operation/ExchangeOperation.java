@@ -20,6 +20,7 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 import org.hyperledger.besu.evm.internal.UnderflowException;
 
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The EXCHANGE operation (EIP-8024).
@@ -105,7 +106,7 @@ public class ExchangeOperation extends AbstractFixedCostOperation {
    * @param imm the immediate byte value (0-255)
    * @return an array of [n, m], or null if the immediate is invalid
    */
-  public static int[] decodePair(final int imm) {
+  public static int @Nullable [] decodePair(final int imm) {
     return Eip8024Decoder.decodePair(imm);
   }
 }

@@ -24,11 +24,13 @@ import org.hyperledger.besu.evm.operation.Operation.OperationResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
 import org.apache.tuweni.bytes.Bytes32;
+import org.jspecify.annotations.Nullable;
 
 /** The Access List Operation Tracer. */
 public class AccessListOperationTracer implements OperationTracer {
@@ -46,7 +48,7 @@ public class AccessListOperationTracer implements OperationTracer {
   private final Set<Address> excludedAddresses;
   private final Set<Address> touchedAddresses = new TreeSet<>();
 
-  private UndoSet<AddressStorageSlotKey> warmedUpStorage;
+  private @Nullable UndoSet<AddressStorageSlotKey> warmedUpStorage;
 
   private AccessListOperationTracer(final Set<Address> excludedAddresses) {
     this.excludedAddresses = excludedAddresses;
@@ -54,7 +56,7 @@ public class AccessListOperationTracer implements OperationTracer {
 
   @Override
   public void tracePreExecution(final MessageFrame frame) {
-    switch (frame.getCurrentOperation().getOpcode()) {
+    switch (Objects.requireNonNull(frame.getCurrentOperation()).getOpcode()) {
       case BALANCE_OPCODE,
           EXTCODESIZE_OPCODE,
           EXTCODECOPY_OPCODE,
@@ -90,13 +92,14 @@ public class AccessListOperationTracer implements OperationTracer {
    * @return the access list
    */
   public List<AccessListEntry> getAccessList() {
-    final boolean hasWarmedUpStorage = warmedUpStorage != null && !warmedUpStorage.isEmpty();
+    final UndoSet<AddressStorageSlotKey> warmedUp = warmedUpStorage;
+    final boolean hasWarmedUpStorage = warmedUp != null && !warmedUp.isEmpty();
     if (!hasWarmedUpStorage && touchedAddresses.isEmpty()) {
       return List.of();
     }
     final TreeMap<Address, List<Bytes32>> storageKeysByAddress = new TreeMap<>();
-    if (hasWarmedUpStorage) {
-      warmedUpStorage.forEach(
+    if (warmedUp != null && !warmedUp.isEmpty()) {
+      warmedUp.forEach(
           transientStorageKey -> {
             final Address address = transientStorageKey.address();
             final Bytes32 slot = transientStorageKey.slot();

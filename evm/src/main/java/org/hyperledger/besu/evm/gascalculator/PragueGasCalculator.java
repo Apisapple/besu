@@ -26,6 +26,8 @@ import org.hyperledger.besu.evm.account.Account;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.worldstate.CodeDelegationHelper;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Gas Calculator for Prague
  *
@@ -107,7 +109,7 @@ public class PragueGasCalculator extends CancunGasCalculator {
 
   @Override
   public long calculateCodeDelegationResolutionGas(
-      final MessageFrame frame, final Account targetAccount) {
+      final MessageFrame frame, final @Nullable Account targetAccount) {
     if (targetAccount == null) {
       return 0;
     }

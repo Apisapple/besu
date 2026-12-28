@@ -34,10 +34,12 @@ import org.hyperledger.besu.evm.frame.SoftFailureReason;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 import org.hyperledger.besu.evm.gascalculator.StateGasCostCalculator;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import com.google.common.base.Suppliers;
 import org.apache.tuweni.bytes.Bytes;
+import org.jspecify.annotations.Nullable;
 
 /** A skeleton class for implementing create operations on the v2 long[] stack. */
 public abstract class AbstractCreateOperationV2 extends AbstractOperationV2 {
@@ -91,7 +93,7 @@ public abstract class AbstractCreateOperationV2 extends AbstractOperationV2 {
 
     final Wei value = readWeiAt(frame.stackDataV2(), frame.stackTopV2(), 0);
     final Address address = frame.getRecipientAddress();
-    final MutableAccount account = getMutableAccount(address, frame);
+    final MutableAccount account = Objects.requireNonNull(getMutableAccount(address, frame));
 
     frame.clearReturnData();
     final Code code = codeSupplier.get();
@@ -262,7 +264,8 @@ public abstract class AbstractCreateOperationV2 extends AbstractOperationV2 {
   }
 
   /** Replaces the arguments by the created address, or by zero when there is none. */
-  private void popArgumentsAndPush(final MessageFrame frame, final Address createdAddress) {
+  private void popArgumentsAndPush(
+      final MessageFrame frame, final @Nullable Address createdAddress) {
     final int resultSlot = frame.stackTopV2() - getStackItemsConsumed();
     if (createdAddress == null) {
       setZero(frame.stackDataV2(), resultSlot);

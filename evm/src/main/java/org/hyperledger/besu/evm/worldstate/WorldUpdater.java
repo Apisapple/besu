@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * An object that buffers updates made over a particular {@link WorldView}.
  *
@@ -95,7 +97,7 @@ public interface WorldUpdater extends MutableWorldView {
    * @param address the address of the account.
    * @return the account {@code address}, or {@code null} if the account does not exist.
    */
-  MutableAccount getAccount(Address address);
+  @Nullable MutableAccount getAccount(Address address);
 
   /**
    * Retrieves the senders account, returning a modifiable object (whose updates are accumulated by
@@ -104,7 +106,7 @@ public interface WorldUpdater extends MutableWorldView {
    * @param frame the current message frame.
    * @return the account {@code address}, or {@code null} if the account does not exist.
    */
-  default MutableAccount getSenderAccount(final MessageFrame frame) {
+  default @Nullable MutableAccount getSenderAccount(final MessageFrame frame) {
     return getAccount(frame.getSenderAddress());
   }
 

@@ -27,11 +27,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 import com.google.common.base.Joiner;
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Streaming operation tracer. This tracer streams traces in JSON format to the chosen output
@@ -43,16 +45,16 @@ public class StreamingOperationTracer implements OperationTracer {
   private final PrintWriter out;
   private final OpCodeTracerConfig opCodeTracerConfig;
   private int pc;
-  private List<String> stack;
+  private List<String> stack = List.of();
   private long gas;
-  private Bytes memory;
+  private @Nullable Bytes memory;
   private int memorySize;
   private int depth;
-  private String storageString;
+  private String storageString = "";
 
   // Flags used for implementing traceOpcodes functionality
   private boolean traceOpcode;
-  private Operation previousOpcode = null;
+  private @Nullable Operation previousOpcode = null;
 
   /**
    * Instantiates a new StreamingOperationTracer
@@ -103,7 +105,7 @@ public class StreamingOperationTracer implements OperationTracer {
 
   @Override
   public void tracePreExecution(final MessageFrame messageFrame) {
-    final Operation currentOp = messageFrame.getCurrentOperation();
+    final Operation currentOp = Objects.requireNonNull(messageFrame.getCurrentOperation());
     if (!(traceOpcode = traceOpcode(currentOp))) {
       return;
     }
@@ -173,7 +175,7 @@ public class StreamingOperationTracer implements OperationTracer {
   @Override
   public void tracePostExecution(
       final MessageFrame messageFrame, final Operation.OperationResult executeResult) {
-    final Operation currentOp = messageFrame.getCurrentOperation();
+    final Operation currentOp = Objects.requireNonNull(messageFrame.getCurrentOperation());
     if (!traceOpcode) {
       return;
     }
@@ -216,10 +218,9 @@ public class StreamingOperationTracer implements OperationTracer {
     sb.append("\"depth\":").append(depth).append(",");
     sb.append("\"refund\":").append(messageFrame.getGasRefund()).append(",");
     sb.append("\"opName\":\"").append(currentOp.getName()).append("\"");
-    if (executeResult.getHaltReason() != null) {
-      sb.append(",\"error\":\"")
-          .append(executeResult.getHaltReason().getDescription())
-          .append("\"");
+    final ExceptionalHaltReason haltReason = executeResult.getHaltReason();
+    if (haltReason != null) {
+      sb.append(",\"error\":\"").append(haltReason.getDescription()).append("\"");
     } else if (messageFrame.getRevertReason().isPresent()) {
       sb.append(",\"error\":\"")
           .append(messageFrame.getRevertReason().get().toHexString())
@@ -232,7 +233,7 @@ public class StreamingOperationTracer implements OperationTracer {
 
   @Override
   public void tracePrecompileCall(
-      final MessageFrame frame, final long gasRequirement, final Bytes output) {
+      final MessageFrame frame, final long gasRequirement, final @Nullable Bytes output) {
     // precompile calls are not part of the standard trace
   }
 

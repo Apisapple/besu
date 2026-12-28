@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.bytes.Bytes32;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Block Header Values used by various EVM Opcodes. This is not a complete BlockHeader, just the
@@ -32,7 +33,7 @@ public interface BlockValues {
    *
    * @return the block difficulty
    */
-  default Bytes getDifficultyBytes() {
+  default @Nullable Bytes getDifficultyBytes() {
     return null;
   }
 
@@ -41,7 +42,7 @@ public interface BlockValues {
    *
    * @return the mixHash before merge, and the prevRandao value after
    */
-  default Bytes32 getMixHashOrPrevRandao() {
+  default @Nullable Bytes32 getMixHashOrPrevRandao() {
     return null;
   }
 

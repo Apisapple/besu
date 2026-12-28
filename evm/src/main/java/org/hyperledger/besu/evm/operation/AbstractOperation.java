@@ -20,8 +20,11 @@ import org.hyperledger.besu.evm.account.MutableAccount;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
+import java.util.Objects;
+
 import org.apache.tuweni.bytes.Bytes;
 import org.apache.tuweni.units.bigints.UInt256;
+import org.jspecify.annotations.Nullable;
 
 /**
  * All {@link Operation} implementations should inherit from this class to get the setting of some
@@ -97,7 +100,7 @@ public abstract class AbstractOperation implements Operation {
    * @param frame the current message execution frame
    * @return the {@link Account}, or {@code null} if it does not exist
    */
-  protected Account getAccount(final Address address, final MessageFrame frame) {
+  protected @Nullable Account getAccount(final Address address, final MessageFrame frame) {
     final Account account = frame.getWorldUpdater().get(address);
     final var accessList = frame.getEip7928AccessList();
     if (accessList.isPresent()) {
@@ -115,7 +118,8 @@ public abstract class AbstractOperation implements Operation {
    * @param frame the current message execution frame
    * @return the {@link MutableAccount}, or {@code null} if it does not exist
    */
-  protected MutableAccount getMutableAccount(final Address address, final MessageFrame frame) {
+  protected @Nullable MutableAccount getMutableAccount(
+      final Address address, final MessageFrame frame) {
     final MutableAccount account = frame.getWorldUpdater().getAccount(address);
     final var accessList = frame.getEip7928AccessList();
     if (accessList.isPresent()) {
@@ -152,7 +156,8 @@ public abstract class AbstractOperation implements Operation {
    * @return the {@link MutableAccount} for the sender
    */
   protected MutableAccount getSenderAccount(final MessageFrame frame) {
-    final MutableAccount account = frame.getWorldUpdater().getSenderAccount(frame);
+    final MutableAccount account =
+        Objects.requireNonNull(frame.getWorldUpdater().getSenderAccount(frame));
     final var accessList = frame.getEip7928AccessList();
     if (accessList.isPresent()) {
       accessList.get().addTouchedAccount(account.getAddress());
