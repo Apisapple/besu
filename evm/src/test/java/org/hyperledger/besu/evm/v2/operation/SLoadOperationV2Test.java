@@ -104,6 +104,16 @@ class SLoadOperationV2Test {
     assertThat(result.getHaltReason()).isEqualTo(ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
   }
 
+  @Test
+  void haltsOnStackUnderflowWhenRecipientAccountIsMissing() {
+    final MessageFrame frame =
+        new TestMessageFrameBuilderV2().address(ADDRESS).worldUpdater(worldUpdater).build();
+
+    final Operation.OperationResult result = operation.execute(frame, null);
+
+    assertThat(result.getHaltReason()).isEqualTo(ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
+  }
+
   private MessageFrame frame() {
     return new TestMessageFrameBuilderV2()
         .address(ADDRESS)

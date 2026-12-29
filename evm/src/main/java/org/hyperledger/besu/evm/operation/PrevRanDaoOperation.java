@@ -19,6 +19,8 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
 import java.util.Objects;
 
+import org.apache.tuweni.bytes.Bytes32;
+
 /** The Prev randao operation. */
 public class PrevRanDaoOperation extends AbstractFixedCostOperation {
 
@@ -33,10 +35,8 @@ public class PrevRanDaoOperation extends AbstractFixedCostOperation {
 
   @Override
   public OperationResult executeFixedCostOperation(final MessageFrame frame) {
-    if (frame.stackSize() >= frame.getMaxStackSize()) {
-      return overflowResponse;
-    }
-    frame.pushStackItem(Objects.requireNonNull(frame.getBlockValues().getMixHashOrPrevRandao()));
+    frame.pushStackItem(
+        Objects.requireNonNullElse(frame.getBlockValues().getMixHashOrPrevRandao(), Bytes32.ZERO));
     return successResponse;
   }
 }

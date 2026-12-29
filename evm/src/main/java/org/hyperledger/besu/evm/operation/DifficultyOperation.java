@@ -19,6 +19,8 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 
 import java.util.Objects;
 
+import org.apache.tuweni.bytes.Bytes32;
+
 /** The Difficulty operation. */
 public class DifficultyOperation extends AbstractFixedCostOperation {
 
@@ -33,10 +35,8 @@ public class DifficultyOperation extends AbstractFixedCostOperation {
 
   @Override
   public Operation.OperationResult executeFixedCostOperation(final MessageFrame frame) {
-    if (frame.stackSize() >= frame.getMaxStackSize()) {
-      return overflowResponse;
-    }
-    frame.pushStackItem(Objects.requireNonNull(frame.getBlockValues().getDifficultyBytes()));
+    frame.pushStackItem(
+        Objects.requireNonNullElse(frame.getBlockValues().getDifficultyBytes(), Bytes32.ZERO));
     return successResponse;
   }
 }

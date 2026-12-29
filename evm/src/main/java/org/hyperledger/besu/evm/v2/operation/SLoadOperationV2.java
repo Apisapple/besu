@@ -58,8 +58,9 @@ public class SLoadOperationV2 extends AbstractOperationV2 {
 
   @Override
   public OperationResult execute(final MessageFrame frame, final EVM evm) {
-    final Account account = Objects.requireNonNull(getAccount(frame.getRecipientAddress(), frame));
+    final Account recipient = getAccount(frame.getRecipientAddress(), frame);
     if (!frame.stackHasItemsV2(1)) return underflowResponse;
+    final Account account = Objects.requireNonNull(recipient);
     final long[] stack = frame.stackDataV2();
     final int top = frame.stackTopV2();
     final Address address = account.getAddress();
